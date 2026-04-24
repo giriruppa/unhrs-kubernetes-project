@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: unhrs
+  labels:
+    app: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          ports:
+            - containerPort: 5432
+
+          # Load credentials from Secret
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+
+          # Mount persistent storage
+          volumeMounts:
+            - name: postgres-storage
+              mountPath: /var/lib/postgresql/data
+
+          # Health check
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - unhrs_user
+                - -d
+                - unhrs_db
+            initialDelaySeconds: 20
+            periodSeconds: 10
+
+          livenessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - unhrs_user
+                - -d
+                - unhrs_db
+            initialDelaySeconds: 30
+            periodSeconds: 20
+
+          # Resource limits (important for small VMs)
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu:    "250m"
+            limits:
+              memory: "512Mi"
+              cpu:    "500m"
+
+      volumes:
+        - name: postgres-storage
+          persistentVolumeClaim:
+            claimName: postgres-pvc

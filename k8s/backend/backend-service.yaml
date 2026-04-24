@@ -1,0 +1,17 @@
+# NodePort = exposes service on a port of every VM
+# Access backend at: VM_IP:30500
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: unhrs
+spec:
+  selector:
+    app: backend
+  type: NodePort
+  ports:
+    - port:       5000
+      targetPort: 5000
+      nodePort:   30500
+      # nodePort must be in range 30000-32767

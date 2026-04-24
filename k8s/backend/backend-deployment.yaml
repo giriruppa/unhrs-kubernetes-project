@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: unhrs
+  labels:
+    app: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+
+  # Rolling update strategy
+  # Updates pods one by one (zero downtime)
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge:       1
+      maxUnavailable: 0
+
+  template:
+    metadata:
+      labels:
+        app: backend
+      # Prometheus will scrape metrics from this pod
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port:   "5000"
+        prometheus.io/path:   "/health"
+    spec:
+      containers:
+        - name: backend
+          # ← REPLACE yourname with your Docker Hub username
+          image: giridharruppa/unhrs-backend:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+
+          # Load non-sensitive config
+          envFrom:
+            - configMapRef:
+                name: backend-config
+
+          # Load sensitive config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secret
+                  key: DB_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secret
+                  key: JWT_SECRET
+
+          # Readiness probe: don't send traffic until ready
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds:       10
+            failureThreshold:    3
+
+          # Liveness probe: restart if unhealthy
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 40
+            periodSeconds:       20
+            failureThreshold:    3
+
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu:    "50m"
+            limits:
+              memory: "128Mi"
+              cpu:    "100m"

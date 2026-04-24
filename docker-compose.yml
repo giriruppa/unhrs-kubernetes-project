@@ -1,0 +1,131 @@
+# Docker Compose - runs all services together locally
+# Version 3.8 = modern stable version
+
+version: '3.8'
+
+# ─────────────────────────────────────────────────────
+# NAMED VOLUMES
+# Data stored here survives container restarts
+# Without this, all database data is lost when
+# you stop containers
+# ─────────────────────────────────────────────────────
+volumes:
+  postgres_data:
+    name: unhrs_postgres_data
+
+# ─────────────────────────────────────────────────────
+# NETWORKS
+# All services on same network can talk to each other
+# by service name (e.g. "backend", "postgres")
+# ─────────────────────────────────────────────────────
+networks:
+  unhrs_network:
+    name: unhrs_network
+    driver: bridge
+
+# ─────────────────────────────────────────────────────
+# SERVICES
+# ─────────────────────────────────────────────────────
+services:
+
+  # ───────────────────────────────────────
+  # SERVICE 1: PostgreSQL Database
+  # ───────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: unhrs_postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB:       unhrs_db
+      POSTGRES_USER:     unhrs_user
+      POSTGRES_PASSWORD: unhrs_password_2024
+
+    volumes:
+      # Persist database data
+      - postgres_data:/var/lib/postgresql/data
+
+    ports:
+      # host:container
+      # Access DB from host machine on port 5432
+      - "5432:5432"
+
+    networks:
+      - unhrs_network
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unhrs_user -d unhrs_db"]
+      interval: 10s
+      timeout:  5s
+      retries:  5
+      start_period: 20s
+
+  # ───────────────────────────────────────
+  # SERVICE 2: Backend API
+  # ───────────────────────────────────────
+  backend:
+    # Build from our Dockerfile
+    build:
+      context:    ./backend
+      dockerfile: Dockerfile
+
+    container_name: unhrs_backend
+    restart: unless-stopped
+
+    # Wait for postgres to be healthy before starting
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    environment:
+      PORT:         5000
+      NODE_ENV:     production
+      DB_HOST:      postgres      # service name = hostname inside Docker network
+      DB_PORT:      5432
+      DB_NAME:      unhrs_db
+      DB_USER:      unhrs_user
+      DB_PASSWORD:  unhrs_password_2024
+      JWT_SECRET:   unhrs_super_secret_jwt_key_2024_do_not_share
+      JWT_EXPIRES_IN: 24h
+      FRONTEND_URL: http://localhost:80
+
+    ports:
+      - "5000:5000"
+
+    networks:
+      - unhrs_network
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:5000/health || exit 1"]
+      interval: 30s
+      timeout:  10s
+      retries:  3
+      start_period: 40s
+
+  # ───────────────────────────────────────
+  # SERVICE 3: Frontend (React + NGINX)
+  # ───────────────────────────────────────
+  frontend:
+    build:
+      context:    ./frontend
+      dockerfile: Dockerfile
+
+    container_name: unhrs_frontend
+    restart: unless-stopped
+
+    # Wait for backend to be healthy
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    ports:
+      - "80:80"
+
+    networks:
+      - unhrs_network
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:80 || exit 1"]
+      interval: 30s
+      timeout:  10s
+      retries:  3

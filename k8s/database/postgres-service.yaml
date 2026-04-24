@@ -1,0 +1,17 @@
+# Service = gives pods a stable network address
+# Pods get random IPs that change, Service IP is stable
+# ClusterIP = only accessible inside the cluster
+# Backend pods reach postgres via hostname "postgres-service"
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-service
+  namespace: unhrs
+spec:
+  selector:
+    app: postgres
+  type: ClusterIP
+  ports:
+    - port:       5432
+      targetPort: 5432

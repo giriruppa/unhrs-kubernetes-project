@@ -1,0 +1,11 @@
+# Namespace = a virtual cluster inside Kubernetes
+# Like a folder that keeps all UNHRS resources together
+# Separated from other apps on the same cluster
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: unhrs
+  labels:
+    app: unhrs
+    environment: production

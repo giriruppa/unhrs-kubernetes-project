@@ -1,0 +1,16 @@
+# PersistentVolumeClaim = requests storage from Kubernetes
+# Like telling Kubernetes: "I need 5GB of disk space"
+# Data in this volume survives pod restarts
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: unhrs
+spec:
+  accessModes:
+    # Only one pod can read/write at a time
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

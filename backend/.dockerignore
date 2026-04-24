@@ -1,0 +1,15 @@
+# Don't copy these into the Docker image
+# node_modules will be installed fresh inside container
+node_modules
+npm-debug.log
+
+# Don't copy environment file
+# We pass env variables separately in docker-compose
+.env
+
+# Don't copy git files
+.git
+.gitignore
+
+# Don't copy development files
+*.md
