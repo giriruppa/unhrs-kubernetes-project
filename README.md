@@ -66,7 +66,25 @@ real-world DevOps practices:
 | Registry | Docker Hub (giridharruppa) |
 
 ---
+## Screenshots
 
+### Login Page
+![Login](screenshots/01-login-page.png)
+
+### Admin Dashboard
+![Dashboard](screenshots/02-admin-dashboard.png)
+
+### Grafana Monitoring
+![Grafana](screenshots/04-grafana-dashboard.png)
+
+###  Prometheus
+![Prometheus](screenshots/05-prometheus-query.png)
+
+### Kubernetes Pods Running
+![Pods](screenshots/06-kubectl-pods-running1.png)
+![Pods](screenshots/06-kubectl-pods-running2.png)
+
+---
 ## Project Structure---
 
 ## Tech Stack
@@ -104,13 +122,15 @@ real-world DevOps practices:
 ---
 
 ## Project Structureunhrs-project/
+
+unhrs-project/
 ├── backend/                  # Node.js Express API
 │   ├── Dockerfile
 │   ├── server.js
 │   └── src/
 │       ├── config/           # database.js, createTables.js
 │       ├── controllers/      # auth, patient, record, appointment
-│       ├── middleware/        # auth.js, errorHandler.js
+│       ├── middleware/       # auth.js, errorHandler.js
 │       └── routes/           # all API routes
 ├── frontend/                 # React application
 │   ├── Dockerfile
@@ -129,8 +149,8 @@ real-world DevOps practices:
 ├── monitoring/               # PrometheusRule alert rules
 ├── terraform/                # Azure VM provisioning (main.tf, nsg.tf)
 ├── docker-compose.yml        # Local development stack
-└── README.md---
-
+└── README.md
+---
 ## Quick Start — Local Development
 
 ### Prerequisites
