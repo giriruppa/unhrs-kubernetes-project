@@ -122,7 +122,6 @@ real-world DevOps practices:
 ---
 
 ## Project Structureunhrs-project/
-
 unhrs-project/
 ├── backend/                  # Node.js Express API
 │   ├── Dockerfile
@@ -130,7 +129,7 @@ unhrs-project/
 │   └── src/
 │       ├── config/           # database.js, createTables.js
 │       ├── controllers/      # auth, patient, record, appointment
-│       ├── middleware/       # auth.js, errorHandler.js
+│       ├── middleware/        # auth.js, errorHandler.js
 │       └── routes/           # all API routes
 ├── frontend/                 # React application
 │   ├── Dockerfile
@@ -150,7 +149,9 @@ unhrs-project/
 ├── terraform/                # Azure VM provisioning (main.tf, nsg.tf)
 ├── docker-compose.yml        # Local development stack
 └── README.md
+
 ---
+
 ## Quick Start — Local Development
 
 ### Prerequisites
